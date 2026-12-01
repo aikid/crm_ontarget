@@ -140,7 +140,7 @@ test("mantém sessão, credenciais e CSRF centralizados no cliente da API", asyn
   assert.match(admin, /label="Nome"/);
   assert.match(admin, /SellerManagement embedded/);
   assert.match(sellerManagement, /E-mail de acesso/);
-  assert.match(admin, /createCampaign\(\{ \.\.\.payload, clientId: form\.clientId, storeId: form\.storeId \}\)/);
+  assert.match(admin, /form\.storeId \? \{ storeId: form\.storeId \} : \{\}/);
   assert.match(sellerManagement, /Opção vendedor/);
   assert.match(sellerManagement, /Todos.*Venda direta.*0km.*Usado.*Consórcio/s);
   assert.match(admin, /shortName: "Todos"/);

@@ -190,7 +190,11 @@ export default function AdminScreen() {
       if (tab === "campaigns") {
         const payload = { name: form.name, status: form.status, startDate: form.startDate, endDate: form.endDate };
         if (editing) await onTargetApi.admin.updateCampaign(editing.id, payload);
-        else await onTargetApi.admin.createCampaign({ ...payload, clientId: form.clientId, storeId: form.storeId });
+        else await onTargetApi.admin.createCampaign({
+          ...payload,
+          clientId: form.clientId,
+          ...(form.storeId ? { storeId: form.storeId } : {}),
+        });
       }
       if (tab === "users") {
         const payload: Record<string, unknown> = {
