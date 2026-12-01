@@ -81,7 +81,7 @@ export type AdminClient = {
   active: boolean;
   createdAt: string;
   updatedAt: string;
-  _count: { stores: number; campaigns: number; users: number; leads: number };
+  _count: { stores: number; sellers: number; campaigns: number; users: number; leads: number };
 };
 
 export type AdminStore = {
