@@ -100,7 +100,7 @@ test("mantém sessão, credenciais e CSRF centralizados no cliente da API", asyn
   assert.match(sdr, /item\.sdr\?\.name/);
   assert.match(sdr, /AsteriskSipClient/);
   assert.match(sdr, /RingbackTone/);
-  assert.match(sdr, /ringbackTone\.start\(\)/);
+  assert.match(sdr, /ringbackToneRef\.current\?\.start\(\)/);
   assert.match(sdr, /ringbackToneRef\.current\?\.stop\(\)/);
   assert.doesNotMatch(sdr, /@twilio|new Device/);
   assert.doesNotMatch(sdr, /ThreeCxAudioBridge|3CX \+ OverTele/);
@@ -195,8 +195,12 @@ test("mantém sessão, credenciais e CSRF centralizados no cliente da API", asyn
   assert.match(asteriskSip, /getUserMedia/);
   assert.match(asteriskSip, /addEventListener\("track"/);
   assert.match(asteriskSip, /prepareAudioOutput/);
+  assert.match(asteriskSip, /iceGatheringTimeout:\s*ICE_GATHERING_TIMEOUT_MS/);
+  assert.match(asteriskSip, /ICE_GATHERING_TIMEOUT_MS\s*=\s*1_500/);
   assert.match(sdr, /Preparando ligação/);
   assert.match(sdr, /asteriskSipSession/);
+  assert.match(sdr, /sipSessionRef\.current\s*\|\|\s*await onTargetApi\.asteriskSipSession/);
+  assert.match(sdr, /status\.status === "ringing"/);
   assert.match(sdr, /releaseLead\(reservedLeadId\)/);
   assert.match(sdr, /callPhase === "ended" && <article className="result-card">/);
   assert.match(sdr, /<span>Ação<\/span>/);

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./auth/AuthProvider";
 import LoadingOverlay from "./ui/LoadingOverlay";
-import { AsteriskSipClient } from "../lib/asterisk-sip";
+import { AsteriskSipClient, type AsteriskSipSession } from "../lib/asterisk-sip";
 import { RingbackTone } from "../lib/ringback-tone";
 import {
   onTargetApi,
@@ -101,6 +101,7 @@ export default function SdrScreen() {
   const [callId, setCallId] = useState<string | null>(null);
   const [sipRegistration, setSipRegistration] = useState<SipRegistration>("connecting");
   const sipClientRef = useRef<AsteriskSipClient | null>(null);
+  const sipSessionRef = useRef<AsteriskSipSession | null>(null);
   const ringbackToneRef = useRef<RingbackTone | null>(null);
   const callIdRef = useRef<string | null>(null);
   const statusTimerRef = useRef<number | null>(null);
@@ -200,6 +201,7 @@ export default function SdrScreen() {
           await sipClient.dispose();
           return;
         }
+        sipSessionRef.current = session;
         setSipRegistration("ready");
       })
       .catch((cause) => {
@@ -211,6 +213,7 @@ export default function SdrScreen() {
     return () => {
       active = false;
       if (sipClientRef.current === sipClient) sipClientRef.current = null;
+      sipSessionRef.current = null;
       void sipClient.dispose();
     };
   }, [userId, userRole]);
@@ -316,15 +319,14 @@ export default function SdrScreen() {
     setCallSeconds(0);
     const ringbackTone = new RingbackTone();
     ringbackToneRef.current = ringbackTone;
-    ringbackTone.start();
     const sipClient = sipClientRef.current || new AsteriskSipClient();
     sipClientRef.current = sipClient;
     // Cria a saída de áudio durante o gesto do usuário, antes das chamadas de rede.
     sipClient.prepareAudioOutput();
     let createdCallId: string | null = null;
     try {
-      await sipClient.prepareMicrophone();
-      const sipSession = await onTargetApi.asteriskSipSession();
+      const sipSession = sipSessionRef.current || await onTargetApi.asteriskSipSession();
+      sipSessionRef.current = sipSession;
       await sipClient.connect(sipSession);
       setSipRegistration("ready");
       const idempotencyKey = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -391,6 +393,7 @@ export default function SdrScreen() {
       ringbackToneRef.current = null;
       setCallPhase("active");
     } else {
+      if (status.status === "ringing") ringbackToneRef.current?.start();
       setCallPhase("calling");
     }
     statusTimerRef.current = window.setTimeout(() => {

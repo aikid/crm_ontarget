@@ -1,5 +1,7 @@
 import { Inviter, Registerer, RegistererState, SessionState, UserAgent } from "sip.js";
 
+const ICE_GATHERING_TIMEOUT_MS = 1_500;
+
 export type AsteriskSipSession = {
   webSocketUrl: string;
   sipDomain: string;
@@ -124,7 +126,13 @@ export class AsteriskSipClient {
     if (!target) throw new Error("Extensão interna de telefonia inválida.");
 
     const inviter = new Inviter(this.agent, target, {
-      sessionDescriptionHandlerOptions: { constraints: { audio: true, video: false } },
+      sessionDescriptionHandlerOptions: {
+        constraints: { audio: true, video: false },
+        // O SIP.js espera 5 s por padrão. Candidatos STUN úteis normalmente
+        // chegam bem antes disso; limitar a espera evita atrasar o INVITE quando
+        // um servidor ICE não responde.
+        iceGatheringTimeout: ICE_GATHERING_TIMEOUT_MS,
+      },
     });
     this.inviter = inviter;
     inviter.stateChange.addListener((state) => {
