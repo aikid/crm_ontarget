@@ -200,7 +200,7 @@ test("mantém sessão, credenciais e CSRF centralizados no cliente da API", asyn
   assert.match(sdr, /Preparando ligação/);
   assert.match(sdr, /asteriskSipSession/);
   assert.match(sdr, /sipSessionRef\.current\s*\|\|\s*await onTargetApi\.asteriskSipSession/);
-  assert.match(sdr, /status\.status === "ringing"/);
+  assert.match(sdr, /\["dialing", "ringing"\]\.includes\(status\.status\)/);
   assert.match(sdr, /releaseLead\(reservedLeadId\)/);
   assert.match(sdr, /callPhase === "ended" && <article className="result-card">/);
   assert.match(sdr, /<span>Ação<\/span>/);

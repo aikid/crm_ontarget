@@ -393,7 +393,10 @@ export default function SdrScreen() {
       ringbackToneRef.current = null;
       setCallPhase("active");
     } else {
-      if (status.status === "ringing") ringbackToneRef.current?.start();
+      // Algumas rotas da operadora passam de DIALING direto para CONNECTED,
+      // sem publicar RINGING. Iniciar aqui preserva o retorno sonoro sem tocar
+      // durante a preparação local anterior à originação da chamada.
+      if (["dialing", "ringing"].includes(status.status)) ringbackToneRef.current?.start();
       setCallPhase("calling");
     }
     statusTimerRef.current = window.setTimeout(() => {
