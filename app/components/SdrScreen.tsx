@@ -106,6 +106,7 @@ export default function SdrScreen() {
   const callIdRef = useRef<string | null>(null);
   const statusTimerRef = useRef<number | null>(null);
   const claimingLeadRef = useRef(false);
+  const savingOutcomeRef = useRef(false);
   const skipAutomaticClaimRef = useRef("");
 
   const campaign = useMemo(() => campaigns.find((item) => item.id === campaignId) || null, [campaignId, campaigns]);
@@ -420,7 +421,8 @@ export default function SdrScreen() {
   }
 
   async function saveOutcome() {
-    if (!lead || !selectedResult || saving) return;
+    if (!lead || !selectedResult || savingOutcomeRef.current) return;
+    savingOutcomeRef.current = true;
     setSaving(true);
     setError("");
     try {
@@ -464,6 +466,7 @@ export default function SdrScreen() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível salvar o resultado.");
     } finally {
+      savingOutcomeRef.current = false;
       setSaving(false);
     }
   }

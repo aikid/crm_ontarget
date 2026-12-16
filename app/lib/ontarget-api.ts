@@ -437,7 +437,17 @@ export const onTargetApi = {
   callbacksToday: (campaignId?: string) => request<{ data: SdrCallback[] }>(`/api/sdr/callbacks/today${queryString({ campaignId })}`),
   claimCallback: (leadId: string) => request<ApiLead>(`/api/sdr/callbacks/${leadId}/claim`, { method: "POST" }),
   sdrSummary: (sdrId: string) => request<{ worked: number; contacts: number; qualified: number; callbacks: number }>(`/api/sdr/${sdrId}/summary`),
-  saveOutcome: (leadId: string, payload: Record<string, unknown>) => request<ApiLead>(`/api/leads/${leadId}/outcomes`, { method: "POST", body: JSON.stringify(payload) }),
+  saveOutcome: async (leadId: string, payload: Record<string, unknown>) => {
+    const save = () => request<ApiLead>(`/api/leads/${leadId}/outcomes`, { method: "POST", body: JSON.stringify(payload) });
+    try {
+      return await save();
+    } catch (error) {
+      const retryable = typeof payload.callId === "string"
+        && (!(error instanceof ApiError) || error.status >= 500);
+      if (!retryable) throw error;
+      return save();
+    }
+  },
   asteriskSipSession: () => request<AsteriskSipSession>("/api/telephony/asterisk/session"),
   createAsteriskCall: (payload: { leadId: string }, idempotencyKey: string) => request<AsteriskCall>("/api/telephony/asterisk/calls", {
     method: "POST",

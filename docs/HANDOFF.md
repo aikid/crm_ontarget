@@ -106,6 +106,7 @@ Regras acordadas:
 - Se houver sinal confiável de caixa postal, mostrar somente essa opção. “Não atendida” por si só não é equivalência técnica garantida de caixa postal.
 - “Retornar” deve pedir data/hora; campos sem sentido para cada desfecho devem ficar ocultos. Em particular, “Sem interesse” e “Limbo” não devem pedir veículo de interesse.
 - Na primeira e segunda `VOICEMAIL`, atualizar o mesmo lead em memória e permitir nova ligação sem loading nem nova consulta à fila. Somente a terceira tentativa envia o lead ao Limbo e carrega o próximo item.
+- O salvamento com `callId` pode repetir uma vez em falha de rede ou HTTP 5xx, pois o backend trata o desfecho da mesma chamada de forma idempotente. O botão também possui trava síncrona contra clique duplo.
 
 ## 9. Gestão, navegação e layout
 
