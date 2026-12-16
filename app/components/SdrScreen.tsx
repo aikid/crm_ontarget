@@ -424,21 +424,43 @@ export default function SdrScreen() {
     setSaving(true);
     setError("");
     try {
-      await onTargetApi.saveOutcome(lead.id, {
+      const savedLead = await onTargetApi.saveOutcome(lead.id, {
         outcome: selectedResult,
         vehicle: usesVehicle(selectedResult) ? vehicleInterest.trim() || undefined : undefined,
         notes: usesNotes(selectedResult) ? notes || undefined : undefined,
         ...(selectedResult === "CALLBACK" ? { callback: { scheduledAt: new Date(callbackAt).toISOString() } } : {}),
         ...(callId ? { callId, durationSec: callSeconds } : {}),
       });
-      setToast(selectedResult === "CALLBACK" ? "Retorno salvo para o horário agendado." : "Resultado salvo com sucesso.");
-      setLead(null);
+      const keepCurrentLead = selectedResult === "VOICEMAIL"
+        && savedLead.statusCode === "PENDING"
+        && savedLead.attempts < 3;
+
+      setToast(keepCurrentLead
+        ? `Caixa Postal registrada. O lead está pronto para a ${savedLead.attempts + 1}ª tentativa.`
+        : selectedResult === "CALLBACK"
+          ? "Retorno salvo para o horário agendado."
+          : "Resultado salvo com sucesso.");
       setCallPhase("idle");
       setCallSeconds(0);
       setCallId(null);
       callIdRef.current = null;
-      await refreshSideData(campaignId);
-      await claimNext(campaignId);
+      setSelectedResult(null);
+      setAutomaticResult(null);
+      setVehicleInterest("");
+      setNotes("");
+      setCallbackAt(localDateTimeInput());
+
+      if (keepCurrentLead) {
+        setLead(savedLead);
+        await Promise.all([
+          refreshSideData(campaignId),
+          refreshQueueSummary(campaignId),
+        ]);
+      } else {
+        setLead(null);
+        await refreshSideData(campaignId);
+        await claimNext(campaignId);
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível salvar o resultado.");
     } finally {
@@ -547,11 +569,11 @@ export default function SdrScreen() {
                 <div className={`result-options ${automaticResult ? "automatic" : ""}`}>{visibleResultOptions.map((option) => <button type="button" key={option.id} className={selectedResult === option.id ? "selected" : ""} aria-pressed={selectedResult === option.id} onClick={() => { if (automaticResult) return; setSelectedResult(option.id); if (!usesVehicle(option.id)) setVehicleInterest(""); if (!usesNotes(option.id)) setNotes(""); }}><span className="result-radio">{selectedResult === option.id ? "✓" : ""}</span><div><strong>{option.label}</strong><small>{option.detail}</small></div><kbd>{option.shortcut}</kbd></button>)}</div>
                 {selectedResult && <div className="conditional-form">
                   {selectedResult === "CALLBACK" && <div className="form-grid callback-form"><label className="form-field"><span>Data e horário do retorno <b>*</b></span><input type="datetime-local" value={callbackAt} min={localDateTimeInput(new Date())} onChange={(event) => setCallbackAt(event.target.value)} /></label></div>}
-                  {selectedResult === "VOICEMAIL" && <div className="no-answer-note"><div><span>TENTATIVA ATUAL</span><strong>{attemptNumber} de 3</strong></div><div><strong>{attemptNumber === 3 ? "Última tentativa" : "Lead voltará à fila"}</strong><p>{attemptNumber === 3 ? "Ao salvar, o limite será atingido e o lead será encerrado." : "Uma nova tentativa poderá ser iniciada pela fila."}</p></div></div>}
+                  {selectedResult === "VOICEMAIL" && <div className="no-answer-note"><div><span>TENTATIVA ATUAL</span><strong>{attemptNumber} de 3</strong></div><div><strong>{attemptNumber === 3 ? "Última tentativa" : "Lead permanece com você"}</strong><p>{attemptNumber === 3 ? "Ao salvar, o limite será atingido e o lead será enviado para o Limbo." : "Ao salvar, você poderá iniciar a próxima tentativa sem recarregar a tela."}</p></div></div>}
                   {selectedResult === "INVALID_NUMBER" && <div className="invalid-note"><span>!</span><div><strong>O número será marcado como inexistente.</strong><p>O lead será encerrado e não retornará à fila operacional.</p></div></div>}
                   {usesVehicle(selectedResult) && <div className="form-grid"><label className="form-field full"><span>Veículo de interesse</span><input type="text" value={vehicleInterest} maxLength={120} onChange={(event) => setVehicleInterest(event.target.value)} placeholder="Informe o veículo mencionado pelo cliente" /></label></div>}
                   {usesNotes(selectedResult) && <div className="form-grid"><label className="form-field full"><span>Observações</span><textarea value={notes} maxLength={2000} onChange={(event) => setNotes(event.target.value)} placeholder="Registre apenas informações úteis para o histórico do lead." /></label></div>}
-                  <div className="form-footer"><span>Registre o desfecho do contato</span><button className="primary-button save-button" type="button" disabled={saving || (selectedResult === "CALLBACK" && !callbackAt)} onClick={() => void saveOutcome()}>{saving ? "Salvando…" : "Salvar e próximo lead →"}</button></div>
+                  <div className="form-footer"><span>Registre o desfecho do contato</span><button className="primary-button save-button" type="button" disabled={saving || (selectedResult === "CALLBACK" && !callbackAt)} onClick={() => void saveOutcome()}>{saving ? "Salvando…" : selectedResult === "VOICEMAIL" && attemptNumber < 3 ? "Salvar tentativa" : "Salvar e próximo lead →"}</button></div>
                 </div>}
               </article>}
             </>

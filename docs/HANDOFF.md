@@ -105,6 +105,7 @@ Regras acordadas:
 - Encerrar chamada deve ficar desabilitado antes do atendimento quando o backend fornecer estado confiável.
 - Se houver sinal confiável de caixa postal, mostrar somente essa opção. “Não atendida” por si só não é equivalência técnica garantida de caixa postal.
 - “Retornar” deve pedir data/hora; campos sem sentido para cada desfecho devem ficar ocultos. Em particular, “Sem interesse” e “Limbo” não devem pedir veículo de interesse.
+- Na primeira e segunda `VOICEMAIL`, atualizar o mesmo lead em memória e permitir nova ligação sem loading nem nova consulta à fila. Somente a terceira tentativa envia o lead ao Limbo e carrega o próximo item.
 
 ## 9. Gestão, navegação e layout
 

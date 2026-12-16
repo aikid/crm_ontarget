@@ -218,6 +218,8 @@ test("mantém sessão, credenciais e CSRF centralizados no cliente da API", asyn
   assert.match(sdr, /Preparando ligação…" : "Ligar"/);
   assert.doesNotMatch(sdr, /Ligar com Onvox|Asterisk \+ OverTele/);
   assert.match(sdr, /id: "VOICEMAIL", label: "Caixa Postal"/);
+  assert.match(sdr, /Lead permanece com você/);
+  assert.match(sdr, /Salvar tentativa/);
   assert.match(sdr, /id: "CALLBACK", label: "Retornar"/);
   assert.match(sdr, /id: "ALREADY_BOUGHT", label: "Já comprou"/);
   assert.match(sdr, /id: "NOT_QUALIFIED", label: "Sem Interesse"/);
