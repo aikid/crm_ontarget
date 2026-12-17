@@ -16,6 +16,7 @@ type SidebarProps = {
 const navItems = [
   { id: "dashboard", label: "Visão geral", icon: "home", enabled: true },
   { id: "sdr", label: "Operação SDR", icon: "headset", enabled: true, sdrOnly: true },
+  { id: "dialer", label: "Discador", icon: "dialpad", enabled: true, sdrOnly: true },
   { id: "admin", label: "Cadastros", icon: "grid", enabled: true, managerOnly: true },
   { id: "imports", label: "Importar leads", icon: "upload", enabled: true, managerOnly: true },
   { id: "leads", label: "Leads", icon: "users", enabled: true, managerOnly: true },
@@ -26,6 +27,7 @@ function NavIcon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
     home: <><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5M9 21v-7h6v7"/></>,
     headset: <><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1v-5Zm16 0h-3v6h2a1 1 0 0 0 1-1v-5ZM17 20c0 1-1 2-3 2"/></>,
+    dialpad: <><circle cx="6" cy="5" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="18" cy="5" r="1"/><circle cx="6" cy="11" r="1"/><circle cx="12" cy="11" r="1"/><circle cx="18" cy="11" r="1"/><circle cx="6" cy="17" r="1"/><circle cx="12" cy="17" r="1"/><circle cx="18" cy="17" r="1"/><circle cx="12" cy="22" r="1"/></>,
     grid: <><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></>,
     upload: <><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v5h16v-5"/></>,
     users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
@@ -41,7 +43,7 @@ export default function Sidebar({ activeScreen, onNavigate, user, onLogout, logg
   const visibleItems = user.role === "ADMIN"
     ? navItems.filter((item) => item.id === "system")
     : user.role === "SDR"
-    ? navItems.filter((item) => item.id === "sdr")
+    ? navItems.filter((item) => item.sdrOnly)
     : navItems.filter((item) => !item.sdrOnly && !item.adminOnly);
 
   return (

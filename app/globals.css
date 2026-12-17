@@ -278,6 +278,62 @@ td:first-child strong { color: #333c4e; font-size: 10px; }
 .call-button.calling { opacity: .85; cursor: wait; }
 .end-call-button { background: #263348; box-shadow: 0 4px 11px rgba(25,35,51,.14); }
 .end-call-button:disabled { cursor: not-allowed; opacity: .5; box-shadow: none; }
+
+/* Discador SDR isolado da tela operacional para preservar o fluxo de leads. */
+.dialer-screen { min-height: 100vh; padding: 54px clamp(28px, 5vw, 88px); background: #f6f7fa; }
+.dialer-header { width: min(960px, 100%); margin: 0 auto 28px; }
+.dialer-header > span, .dialer-info > span { color: #4059d4; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.dialer-header h1 { margin: 7px 0 5px; color: #182033; font-size: clamp(30px, 3vw, 42px); letter-spacing: -.04em; }
+.dialer-header p { margin: 0; color: #778095; font-size: 14px; }
+.dialer-layout { display: grid; width: min(960px, 100%); margin: 0 auto; grid-template-columns: minmax(330px, 470px) minmax(260px, 1fr); gap: 22px; align-items: start; }
+.dialer-card, .dialer-info { border: 1px solid #e4e7ef; border-radius: 18px; background: white; box-shadow: 0 18px 45px rgba(31, 39, 72, .07); }
+.dialer-card { padding: 25px; }
+.dialer-registration { display: flex; align-items: center; gap: 7px; margin-bottom: 21px; color: #8b6b2e; font-size: 11px; font-weight: 700; }
+.dialer-registration i { width: 8px; height: 8px; border-radius: 50%; background: #e2a62f; box-shadow: 0 0 0 4px #fff5dd; }
+.dialer-registration.ready { color: #27745a; }
+.dialer-registration.ready i { background: #31a477; box-shadow: 0 0 0 4px #e8f7f1; }
+.dialer-registration.error { color: #b73c46; }
+.dialer-registration.error i { background: #d24a56; box-shadow: 0 0 0 4px #fcedef; }
+.dialer-display { display: block; padding: 15px 18px 13px; border: 1px solid #dde2ed; border-radius: 12px; background: #fafbfe; }
+.dialer-display span { display: block; margin-bottom: 8px; color: #9299a8; font-size: 9px; font-weight: 800; letter-spacing: .09em; }
+.dialer-display input { width: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: #192033; font-size: 30px; font-weight: 700; letter-spacing: -.03em; text-align: center; }
+.dialer-display input::placeholder { color: #c1c6d1; }
+.dialer-keypad { display: grid; margin: 21px auto 12px; grid-template-columns: repeat(3, 72px); justify-content: center; gap: 10px 22px; }
+.dialer-keypad button { display: flex; width: 72px; height: 52px; align-items: center; justify-content: center; gap: 4px; border: 1px solid #e4e7ee; border-radius: 14px; background: #fff; cursor: pointer; transition: transform .12s ease, background .12s ease, border-color .12s ease; }
+.dialer-keypad button:hover:not(:disabled) { border-color: #bbc5f4; background: #f5f7ff; transform: translateY(-1px); }
+.dialer-keypad button:active:not(:disabled) { transform: translateY(1px); }
+.dialer-keypad button:disabled { cursor: default; opacity: .35; }
+.dialer-keypad strong { color: #252c3b; font-size: 20px; font-weight: 650; }
+.dialer-keypad small { color: #9aa1ae; font-size: 10px; }
+.dialer-edit-actions { display: flex; justify-content: center; gap: 18px; margin-bottom: 20px; }
+.dialer-edit-actions button { border: 0; background: transparent; color: #687184; font-size: 11px; font-weight: 650; cursor: pointer; }
+.dialer-edit-actions button:disabled { cursor: default; opacity: .35; }
+.dialer-call, .dialer-hangup, .dialer-new-call { width: 100%; height: 48px; border: 0; border-radius: 12px; color: white; font-size: 13px; font-weight: 750; cursor: pointer; }
+.dialer-call { background: #e91e2d; box-shadow: 0 8px 18px rgba(233, 30, 45, .2); }
+.dialer-call:disabled { box-shadow: none; cursor: not-allowed; opacity: .45; }
+.dialer-call.waiting { opacity: .75; }
+.dialer-hangup { background: #273247; }
+.dialer-new-call { background: #4059d4; }
+.dialer-message { margin: 14px 0 0; color: #596174; font-size: 12px; line-height: 1.5; text-align: center; }
+.dialer-info { padding: 28px; }
+.dialer-info h2 { margin: 9px 0 10px; color: #1d2638; font-size: 22px; }
+.dialer-info > p { margin: 0 0 24px; color: #747d8e; font-size: 13px; line-height: 1.65; }
+.dialer-info div { padding: 16px; border-radius: 11px; background: #f6f7fb; }
+.dialer-info strong, .dialer-info small { display: block; }
+.dialer-info strong { margin-bottom: 5px; color: #30384a; font-size: 12px; }
+.dialer-info small { color: #858d9d; font-size: 11px; line-height: 1.5; }
+
+@media (max-width: 900px) {
+  .dialer-screen { padding: 72px 20px 36px; }
+  .dialer-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+  .dialer-card { padding: 20px 16px; }
+  .dialer-keypad { grid-template-columns: repeat(3, 64px); gap: 9px 17px; }
+  .dialer-keypad button { width: 64px; }
+  .dialer-display input { font-size: 25px; }
+}
 .phone-dot { width: 8px; height: 8px; border: 2px solid white; border-radius: 50%; }
 .calling-rings { width: 8px; height: 8px; border: 2px solid white; border-radius: 50%; animation: pulse-call 1s infinite; }
 @keyframes pulse-call { 50% { box-shadow: 0 0 0 5px rgba(255,255,255,.2); } }

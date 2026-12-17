@@ -113,3 +113,7 @@ development.
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
 - [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+
+## Discador SDR
+
+O componente `app/components/DialerScreen.tsx` implementa a ligação avulsa por número com DDD. Ele é separado da `SdrScreen`, aparece apenas para o papel `SDR` e usa a mesma sessão SIP/Asterisk da operação. O fluxo não seleciona campanha ou lead e não registra tentativa; o backend identifica a chamada como `Outros - Discador`.

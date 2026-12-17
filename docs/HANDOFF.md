@@ -107,6 +107,8 @@ Regras acordadas:
 - “Retornar” deve pedir data/hora; campos sem sentido para cada desfecho devem ficar ocultos. Em particular, “Sem interesse” e “Limbo” não devem pedir veículo de interesse.
 - Na primeira e segunda `VOICEMAIL`, atualizar o mesmo lead em memória e permitir nova ligação sem loading nem nova consulta à fila. Somente a terceira tentativa envia o lead ao Limbo e carrega o próximo item.
 - O salvamento com `callId` pode repetir uma vez em falha de rede ou HTTP 5xx, pois o backend trata o desfecho da mesma chamada de forma idempotente. O botão também possui trava síncrona contra clique duplo.
+- O menu `Discador` é exclusivo de `SDR` e está implementado em `DialerScreen.tsx`, separado de `SdrScreen.tsx`. Recebe um número com DDD, usa a mesma telefonia SIP/Asterisk e não depende de campanha, lead ou tentativas.
+- O discador não deve reaproveitar o formulário de desfecho da operação. Seus eventos são persistidos automaticamente e identificados como `Outros - Discador`.
 
 ## 9. Gestão, navegação e layout
 
@@ -143,13 +145,14 @@ Prioridade recomendada:
 5. Testar o layout em 1366 px, 1920 px e telas ultrawide.
 6. Garantir que toda informação exibida no Portal do Cliente seja da campanha selecionada.
 
-## 13. Estado verificado em 16/12/2026
+## 13. Estado verificado em 17/12/2026
 
 - `main` estava limpo e sincronizado com `origin/main`.
 - A primeira e segunda caixa postal mantêm o lead atual sem recarregar a fila; a terceira avança para o próximo.
 - `saveOutcome` repete uma vez somente em falha de rede ou HTTP 5xx quando existe `callId`, e `SdrScreen` bloqueia disparos concorrentes.
 - `npm run lint` e `npm test` passaram após a última alteração do fluxo de caixa postal.
 - A compatibilidade visual com vendedores legados deve permanecer temporária enquanto o backend ainda devolver `source = STORE`; não trate isso como modelo definitivo.
+- O menu e a tela isolada do Discador foram adicionados apenas ao SDR; lint e build passaram após a integração.
 
 ## 14. Checklist de entrega
 

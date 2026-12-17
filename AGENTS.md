@@ -55,6 +55,7 @@ O backend ainda pode devolver registros legados com `source = STORE`; isso é um
 - Não use contadores artificiais depois que uma chamada terminou. Os desfechos são liberados ao término da chamada.
 - Preserve a trava síncrona contra clique duplo ao salvar o desfecho e a repetição única em falha de rede/HTTP 5xx quando houver `callId`; o backend garante idempotência por chamada.
 - Na primeira e segunda `VOICEMAIL`, mantenha o mesmo lead em memória sem novo loading da fila. Somente a terceira tentativa carrega o próximo lead.
+- O Discador é exclusivo de `SDR` e deve permanecer em `DialerScreen.tsx`, separado da operação de leads. Ele não escolhe campanha, não cria tentativa e deve exibir o contexto `Outros - Discador`.
 - Mantenha acessibilidade básica: rótulos, foco, estados `disabled`, `aria-*` e mensagens de erro perceptíveis.
 
 ## Critérios mínimos de entrega

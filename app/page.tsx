@@ -3,6 +3,7 @@
 import { useState } from "react";
 import DashboardScreen from "./components/DashboardScreen";
 import SdrScreen from "./components/SdrScreen";
+import DialerScreen from "./components/DialerScreen";
 import Sidebar from "./components/Sidebar";
 import LoginScreen from "./components/auth/LoginScreen";
 import { useAuth } from "./components/auth/AuthProvider";
@@ -12,7 +13,7 @@ import LeadSearchScreen from "./components/LeadSearchScreen";
 import LoadingOverlay from "./components/ui/LoadingOverlay";
 import SystemAdminScreen from "./components/SystemAdminScreen";
 
-export type Screen = "dashboard" | "sdr" | "admin" | "imports" | "leads" | "system";
+export type Screen = "dashboard" | "sdr" | "dialer" | "admin" | "imports" | "leads" | "system";
 
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("dashboard");
@@ -25,7 +26,7 @@ export default function Home() {
   const activeScreen: Screen = user.role === "ADMIN"
     ? "system"
     : user.role === "SDR"
-      ? "sdr"
+      ? (screen === "dialer" ? "dialer" : "sdr")
       : screen === "system" ? "dashboard" : screen;
 
   return (
@@ -38,6 +39,8 @@ export default function Home() {
           <DashboardScreen canOpenSdr={user.role === "SDR"} onOpenSdr={() => setScreen("sdr")} />
         ) : activeScreen === "sdr" ? (
           <SdrScreen />
+        ) : activeScreen === "dialer" ? (
+          <DialerScreen />
         ) : activeScreen === "admin" ? (
           <AdminScreen />
         ) : activeScreen === "leads" ? (

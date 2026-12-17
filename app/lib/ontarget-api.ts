@@ -255,7 +255,9 @@ export type AsteriskSipSession = {
 
 export type AsteriskCall = {
   id: string;
-  leadId: string;
+  leadId: string | null;
+  origin: "lead" | "dialer";
+  label: string | null;
   status: "ready" | "dialing" | "ringing" | "connected" | "reconciling" | "ended" | "failed" | "canceled" | "busy" | "no_answer" | "rejected";
   technicalStatus: string;
   destinationMasked: string;
@@ -450,6 +452,11 @@ export const onTargetApi = {
   },
   asteriskSipSession: () => request<AsteriskSipSession>("/api/telephony/asterisk/session"),
   createAsteriskCall: (payload: { leadId: string }, idempotencyKey: string) => request<AsteriskCall>("/api/telephony/asterisk/calls", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify(payload),
+  }),
+  createAsteriskDialerCall: (payload: { phone: string }, idempotencyKey: string) => request<AsteriskCall>("/api/telephony/asterisk/dialer/calls", {
     method: "POST",
     headers: { "Idempotency-Key": idempotencyKey },
     body: JSON.stringify(payload),

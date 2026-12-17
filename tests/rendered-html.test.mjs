@@ -29,7 +29,7 @@ test("renderiza a aplicação protegida sem expor conteúdo antes da sessão", a
 });
 
 test("mantém sessão, credenciais e CSRF centralizados no cliente da API", async () => {
-  const [layout, page, sidebar, clientSidebar, clientPortal, clientLeadDrawer, provider, profile, login, styles, api, sdr, dashboard, leadSearch, admin, sellerManagement, leadImport, loadingOverlay, asteriskSip, ringbackTone] = await Promise.all([
+  const [layout, page, sidebar, clientSidebar, clientPortal, clientLeadDrawer, provider, profile, login, styles, api, sdr, dialer, dashboard, leadSearch, admin, sellerManagement, leadImport, loadingOverlay, asteriskSip, ringbackTone] = await Promise.all([
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/components/Sidebar.tsx", import.meta.url), "utf8"),
@@ -42,6 +42,7 @@ test("mantém sessão, credenciais e CSRF centralizados no cliente da API", asyn
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/lib/ontarget-api.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/components/SdrScreen.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/DialerScreen.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/components/DashboardScreen.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/components/LeadSearchScreen.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/components/AdminScreen.tsx", import.meta.url), "utf8"),
@@ -54,8 +55,9 @@ test("mantém sessão, credenciais e CSRF centralizados no cliente da API", asyn
 
   assert.match(layout, /<AuthProvider>\{children\}<\/AuthProvider>/);
   assert.match(layout, /SysOn \| Operação e Portal do Cliente/);
-  assert.match(page, /user\.role === "SDR"[\s\S]*\? "sdr"/);
-  assert.match(sidebar, /item\.id === "sdr"/);
+  assert.match(page, /user\.role === "SDR"[\s\S]*screen === "dialer"[\s\S]*"sdr"/);
+  assert.match(sidebar, /label: "Discador"[\s\S]*sdrOnly: true/);
+  assert.match(sidebar, /navItems\.filter\(\(item\) => item\.sdrOnly\)/);
   assert.doesNotMatch(sidebar, /Sistema operacional|Portal do Cliente|queue-card|internal-environment-link/);
   assert.doesNotMatch(sidebar, /Auditoria|Relatórios|Em breve/);
   assert.doesNotMatch(clientSidebar, /Campanhas|Leads|Dados atualizados|Ajuda|Visão SysOn/);
@@ -100,6 +102,10 @@ test("mantém sessão, credenciais e CSRF centralizados no cliente da API", asyn
   assert.match(sdr, /item\.sdr\?\.name/);
   assert.match(sdr, /AsteriskSipClient/);
   assert.match(sdr, /RingbackTone/);
+  assert.match(dialer, /createAsteriskDialerCall/);
+  assert.match(dialer, /Outros - Discador/);
+  assert.doesNotMatch(dialer, /saveOutcome|claimNextLead|campaignId|attemptNumber/);
+  assert.match(api, /\/api\/telephony\/asterisk\/dialer\/calls/);
   assert.match(sdr, /ringbackToneRef\.current\?\.start\(\)/);
   assert.match(sdr, /ringbackToneRef\.current\?\.stop\(\)/);
   assert.doesNotMatch(sdr, /@twilio|new Device/);
