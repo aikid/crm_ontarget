@@ -1,6 +1,6 @@
 # Handoff técnico — frontend SysOn/OnTarget
 
-Atualizado em 26/11/2026.
+Atualizado e conferido com o código em 16/12/2026.
 
 ## 1. Visão geral
 
@@ -143,7 +143,15 @@ Prioridade recomendada:
 5. Testar o layout em 1366 px, 1920 px e telas ultrawide.
 6. Garantir que toda informação exibida no Portal do Cliente seja da campanha selecionada.
 
-## 13. Checklist de entrega
+## 13. Estado verificado em 16/12/2026
+
+- `main` estava limpo e sincronizado com `origin/main`.
+- A primeira e segunda caixa postal mantêm o lead atual sem recarregar a fila; a terceira avança para o próximo.
+- `saveOutcome` repete uma vez somente em falha de rede ou HTTP 5xx quando existe `callId`, e `SdrScreen` bloqueia disparos concorrentes.
+- `npm run lint` e `npm test` passaram após a última alteração do fluxo de caixa postal.
+- A compatibilidade visual com vendedores legados deve permanecer temporária enquanto o backend ainda devolver `source = STORE`; não trate isso como modelo definitivo.
+
+## 14. Checklist de entrega
 
 ```bash
 npm run lint

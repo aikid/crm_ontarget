@@ -53,6 +53,8 @@ O backend ainda pode devolver registros legados com `source = STORE`; isso é um
 - Toda troca de campanha que dispara novas consultas deve exibir `LoadingOverlay` até os dados da campanha atual estarem prontos.
 - Formulários de criação de usuário/vendedor não podem ser preenchidos pelo navegador com credenciais da sessão. Use nomes e atributos de autocomplete adequados, sem depender apenas deles para segurança.
 - Não use contadores artificiais depois que uma chamada terminou. Os desfechos são liberados ao término da chamada.
+- Preserve a trava síncrona contra clique duplo ao salvar o desfecho e a repetição única em falha de rede/HTTP 5xx quando houver `callId`; o backend garante idempotência por chamada.
+- Na primeira e segunda `VOICEMAIL`, mantenha o mesmo lead em memória sem novo loading da fila. Somente a terceira tentativa carrega o próximo lead.
 - Mantenha acessibilidade básica: rótulos, foco, estados `disabled`, `aria-*` e mensagens de erro perceptíveis.
 
 ## Critérios mínimos de entrega
