@@ -1,6 +1,6 @@
 # Handoff técnico — frontend SysOn/OnTarget
 
-Atualizado e conferido com o código em 16/12/2026.
+Atualizado e conferido com o código em 18/12/2026.
 
 ## 1. Visão geral
 
@@ -105,6 +105,7 @@ Regras acordadas:
 - Encerrar chamada deve ficar desabilitado antes do atendimento quando o backend fornecer estado confiável.
 - Se houver sinal confiável de caixa postal, mostrar somente essa opção. “Não atendida” por si só não é equivalência técnica garantida de caixa postal.
 - “Retornar” deve pedir data/hora; campos sem sentido para cada desfecho devem ficar ocultos. Em particular, “Sem interesse” e “Limbo” não devem pedir veículo de interesse.
+- “Agendado” exige data e período e aceita vendedor responsável opcional. Na operação SDR esses dados alimentam o `Appointment` do lead; no Discador permanecem apenas no histórico próprio da chamada avulsa.
 - Na primeira e segunda `VOICEMAIL`, atualizar o mesmo lead em memória e permitir nova ligação sem loading nem nova consulta à fila. Somente a terceira tentativa envia o lead ao Limbo e carrega o próximo item.
 - O salvamento com `callId` pode repetir uma vez em falha de rede ou HTTP 5xx, pois o backend trata o desfecho da mesma chamada de forma idempotente. O botão também possui trava síncrona contra clique duplo.
 - O menu `Discador` é exclusivo de `SDR` e está implementado em `DialerScreen.tsx`, separado de `SdrScreen.tsx`. Recebe um número com DDD, usa a mesma telefonia SIP/Asterisk e não depende de campanha, lead ou tentativas.

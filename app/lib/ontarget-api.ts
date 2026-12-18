@@ -282,6 +282,9 @@ export type DialerCallOutcome = {
   vehicle: string | null;
   notes: string | null;
   callbackAt: string | null;
+  appointmentDate: string | null;
+  appointmentPeriod: string | null;
+  appointmentSeller: string | null;
   createdAt: string;
 };
 
@@ -472,7 +475,7 @@ export const onTargetApi = {
     headers: { "Idempotency-Key": idempotencyKey },
     body: JSON.stringify(payload),
   }),
-  saveAsteriskDialerOutcome: (callId: string, payload: { outcome: DialerCallOutcome["outcome"]; vehicle?: string; notes?: string; callbackAt?: string }) => request<DialerCallOutcome>(`/api/telephony/asterisk/dialer/calls/${callId}/outcome`, {
+  saveAsteriskDialerOutcome: (callId: string, payload: { outcome: DialerCallOutcome["outcome"]; vehicle?: string; notes?: string; callbackAt?: string; appointment?: { date: string; period: string; seller?: string } }) => request<DialerCallOutcome>(`/api/telephony/asterisk/dialer/calls/${callId}/outcome`, {
     method: "POST",
     body: JSON.stringify(payload),
   }),

@@ -342,11 +342,14 @@ td:first-child strong { color: #333c4e; font-size: 10px; }
 .dialer-outcome-fields { display: grid; gap: 14px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #eceef2; }
 .dialer-outcome-fields label { display: grid; gap: 7px; color: #4c5465; font-size: 11px; font-weight: 700; }
 .dialer-outcome-fields label b { color: #e91e2d; }
-.dialer-outcome-fields input, .dialer-outcome-fields textarea { width: 100%; border: 1px solid #dfe3ec; border-radius: 9px; outline: 0; background: #fff; color: #272e3d; font-size: 12px; font-weight: 450; }
-.dialer-outcome-fields input { height: 43px; padding: 0 13px; }
+.dialer-outcome-fields input, .dialer-outcome-fields select, .dialer-outcome-fields textarea { width: 100%; border: 1px solid #dfe3ec; border-radius: 9px; outline: 0; background: #fff; color: #272e3d; font-size: 12px; font-weight: 450; }
+.dialer-outcome-fields input, .dialer-outcome-fields select { height: 43px; padding: 0 13px; }
 .dialer-outcome-fields textarea { min-height: 88px; padding: 12px 13px; resize: vertical; }
-.dialer-outcome-fields input:focus, .dialer-outcome-fields textarea:focus { border-color: #7588e8; box-shadow: 0 0 0 3px rgba(72, 100, 230, .08); }
+.dialer-outcome-fields input:focus, .dialer-outcome-fields select:focus, .dialer-outcome-fields textarea:focus { border-color: #7588e8; box-shadow: 0 0 0 3px rgba(72, 100, 230, .08); }
 .dialer-outcome-fields label > small { color: #9299a7; font-size: 9px; font-weight: 450; }
+.dialer-appointment-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.dialer-appointment-fields label.full, .dialer-appointment-fields > small { grid-column: 1 / -1; }
+.dialer-appointment-fields > small { color: #9299a7; font-size: 9px; }
 .dialer-result-footer { display: flex; align-items: center; justify-content: flex-end; gap: 18px; margin-top: 2px; }
 .dialer-result-footer > span { color: #9a9fac; font-size: 10px; }
 .dialer-result-footer button { min-width: 180px; height: 43px; border: 0; border-radius: 9px; background: #e91e2d; color: #fff; font-size: 11px; font-weight: 750; cursor: pointer; }
@@ -367,6 +370,8 @@ td:first-child strong { color: #333c4e; font-size: 10px; }
   .dialer-result-options { grid-template-columns: 1fr; }
   .dialer-result-footer { align-items: stretch; flex-direction: column; }
   .dialer-result-footer button { width: 100%; }
+  .dialer-appointment-fields { grid-template-columns: 1fr; }
+  .dialer-appointment-fields label.full, .dialer-appointment-fields > small { grid-column: auto; }
 }
 .phone-dot { width: 8px; height: 8px; border: 2px solid white; border-radius: 50%; }
 .calling-rings { width: 8px; height: 8px; border: 2px solid white; border-radius: 50%; animation: pulse-call 1s infinite; }

@@ -119,3 +119,5 @@ development.
 O componente `app/components/DialerScreen.tsx` implementa a ligação avulsa por número com DDD. Ele é separado da `SdrScreen`, aparece apenas para o papel `SDR` e usa a mesma sessão SIP/Asterisk da operação. O fluxo não seleciona campanha ou lead e não registra tentativa; o backend identifica a chamada como `Outros - Discador`.
 
 Após o encerramento, a tela apresenta os mesmos desfechos da operação. O resultado é salvo pelo contrato específico `saveAsteriskDialerOutcome` e não usa o endpoint de tentativas de leads. `NO_ANSWER` reduz automaticamente a escolha para Caixa Postal.
+
+O desfecho `SCHEDULED` solicita data, período e, opcionalmente, o vendedor responsável. Como o Discador não possui lead, esses campos são apenas informativos e ficam armazenados em `DialerCallOutcome`.

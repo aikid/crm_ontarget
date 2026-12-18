@@ -39,6 +39,11 @@ function displayPhone(value: string) {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, prefix)}-${digits.slice(prefix)}`;
 }
 
+function localDateInput(date = new Date()) {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 10);
+}
+
 export default function DialerScreen() {
   const { user } = useAuth();
   const [phone, setPhone] = useState("");
@@ -52,6 +57,9 @@ export default function DialerScreen() {
   const [vehicle, setVehicle] = useState("");
   const [notes, setNotes] = useState("");
   const [callbackAt, setCallbackAt] = useState("");
+  const [appointmentDate, setAppointmentDate] = useState(localDateInput);
+  const [appointmentPeriod, setAppointmentPeriod] = useState("");
+  const [appointmentSeller, setAppointmentSeller] = useState("");
   const [savingOutcome, setSavingOutcome] = useState(false);
   const [outcomeSaved, setOutcomeSaved] = useState(false);
   const clientRef = useRef<AsteriskSipClient | null>(null);
@@ -187,6 +195,9 @@ export default function DialerScreen() {
     setVehicle("");
     setNotes("");
     setCallbackAt("");
+    setAppointmentDate(localDateInput());
+    setAppointmentPeriod("");
+    setAppointmentSeller("");
     setOutcomeSaved(false);
   }
 
@@ -201,6 +212,11 @@ export default function DialerScreen() {
         ...(outcomesWithVehicle.has(selectedOutcome) && vehicle.trim() ? { vehicle: vehicle.trim() } : {}),
         ...(outcomesWithNotes.has(selectedOutcome) && notes.trim() ? { notes: notes.trim() } : {}),
         ...(selectedOutcome === "CALLBACK" && callbackAt ? { callbackAt: new Date(callbackAt).toISOString() } : {}),
+        ...(selectedOutcome === "SCHEDULED" ? { appointment: {
+          date: new Date(`${appointmentDate}T12:00:00-03:00`).toISOString(),
+          period: appointmentPeriod,
+          seller: appointmentSeller.trim() || undefined,
+        } } : {}),
       });
       setOutcomeSaved(true);
       setMessage("Resultado registrado em Outros - Discador.");
@@ -244,9 +260,15 @@ export default function DialerScreen() {
         </div>
         {selectedOutcome && <div className="dialer-outcome-fields">
           {selectedOutcome === "CALLBACK" && <label><span>Data e horário do retorno <b>*</b></span><input type="datetime-local" value={callbackAt} onChange={(event) => setCallbackAt(event.target.value)} /><small>Registro informativo: não será criado um retorno na fila de leads.</small></label>}
+          {selectedOutcome === "SCHEDULED" && <div className="dialer-appointment-fields">
+            <label><span>Data do agendamento <b>*</b></span><input type="date" min={localDateInput()} value={appointmentDate} onChange={(event) => setAppointmentDate(event.target.value)} /></label>
+            <label><span>Período <b>*</b></span><select value={appointmentPeriod} onChange={(event) => setAppointmentPeriod(event.target.value)}><option value="">Selecione</option><option value="Manhã">Manhã</option><option value="Tarde">Tarde</option><option value="Noite">Noite</option></select></label>
+            <label className="full"><span>Vendedor responsável</span><input type="text" maxLength={120} value={appointmentSeller} onChange={(event) => setAppointmentSeller(event.target.value)} placeholder="Informe o vendedor, se já estiver definido" /></label>
+            <small>Registro informativo do Discador: não será criado um agendamento para um lead.</small>
+          </div>}
           {outcomesWithVehicle.has(selectedOutcome) && <label><span>Veículo de interesse</span><input type="text" maxLength={120} value={vehicle} onChange={(event) => setVehicle(event.target.value)} placeholder="Informe o veículo mencionado" /></label>}
           {outcomesWithNotes.has(selectedOutcome) && <label><span>Observações</span><textarea maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Registre informações úteis sobre a ligação." /></label>}
-          <div className="dialer-result-footer"><span>Sem impacto na fila ou nas tentativas de leads</span><button type="button" disabled={savingOutcome || (selectedOutcome === "CALLBACK" && !callbackAt)} onClick={() => void saveOutcome()}>{savingOutcome ? "Salvando…" : "Salvar resultado"}</button></div>
+          <div className="dialer-result-footer"><span>Sem impacto na fila ou nas tentativas de leads</span><button type="button" disabled={savingOutcome || (selectedOutcome === "CALLBACK" && !callbackAt) || (selectedOutcome === "SCHEDULED" && (!appointmentDate || !appointmentPeriod))} onClick={() => void saveOutcome()}>{savingOutcome ? "Salvando…" : "Salvar resultado"}</button></div>
         </div>}
       </article>}
     </section>

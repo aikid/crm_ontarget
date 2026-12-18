@@ -40,6 +40,11 @@ function localDateTimeInput(date = new Date(Date.now() + 60 * 60_000)) {
   return local.toISOString().slice(0, 16);
 }
 
+function localDateInput(date = new Date()) {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 10);
+}
+
 function reservationLabel(value: string | undefined, tick: number) {
   void tick;
   if (!value) return "00:00";
@@ -94,6 +99,9 @@ export default function SdrScreen() {
   const [vehicleInterest, setVehicleInterest] = useState("");
   const [notes, setNotes] = useState("");
   const [callbackAt, setCallbackAt] = useState(localDateTimeInput);
+  const [appointmentDate, setAppointmentDate] = useState(localDateInput);
+  const [appointmentPeriod, setAppointmentPeriod] = useState("");
+  const [appointmentSeller, setAppointmentSeller] = useState("");
   const [saving, setSaving] = useState(false);
   const [clock, setClock] = useState(0);
   const [callPhase, setCallPhase] = useState<CallPhase>("idle");
@@ -152,6 +160,9 @@ export default function SdrScreen() {
       setVehicleInterest("");
       setNotes("");
       setCallbackAt(localDateTimeInput());
+      setAppointmentDate(localDateInput());
+      setAppointmentPeriod("");
+      setAppointmentSeller("");
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Não foi possível consultar a fila.";
       if (message.includes("Não há leads")) {
@@ -304,6 +315,9 @@ export default function SdrScreen() {
       setVehicleInterest("");
       setNotes("");
       setCallbackAt(localDateTimeInput());
+      setAppointmentDate(localDateInput());
+      setAppointmentPeriod("");
+      setAppointmentSeller("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível trocar de ação.");
     } finally {
@@ -431,6 +445,11 @@ export default function SdrScreen() {
         vehicle: usesVehicle(selectedResult) ? vehicleInterest.trim() || undefined : undefined,
         notes: usesNotes(selectedResult) ? notes || undefined : undefined,
         ...(selectedResult === "CALLBACK" ? { callback: { scheduledAt: new Date(callbackAt).toISOString() } } : {}),
+        ...(selectedResult === "SCHEDULED" ? { appointment: {
+          date: appointmentDate,
+          period: appointmentPeriod,
+          seller: appointmentSeller.trim() || undefined,
+        } } : {}),
         ...(callId ? { callId, durationSec: callSeconds } : {}),
       });
       const keepCurrentLead = selectedResult === "VOICEMAIL"
@@ -441,6 +460,8 @@ export default function SdrScreen() {
         ? `Caixa Postal registrada. O lead está pronto para a ${savedLead.attempts + 1}ª tentativa.`
         : selectedResult === "CALLBACK"
           ? "Retorno salvo para o horário agendado."
+          : selectedResult === "SCHEDULED"
+            ? "Agendamento salvo com sucesso."
           : "Resultado salvo com sucesso.");
       setCallPhase("idle");
       setCallSeconds(0);
@@ -451,6 +472,9 @@ export default function SdrScreen() {
       setVehicleInterest("");
       setNotes("");
       setCallbackAt(localDateTimeInput());
+      setAppointmentDate(localDateInput());
+      setAppointmentPeriod("");
+      setAppointmentSeller("");
 
       if (keepCurrentLead) {
         setLead(savedLead);
@@ -485,6 +509,9 @@ export default function SdrScreen() {
       setAutomaticResult(null);
       setVehicleInterest("");
       setNotes("");
+      setAppointmentDate(localDateInput());
+      setAppointmentPeriod("");
+      setAppointmentSeller("");
       await refreshQueueSummary(campaignId);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível iniciar o retorno.");
@@ -572,11 +599,16 @@ export default function SdrScreen() {
                 <div className={`result-options ${automaticResult ? "automatic" : ""}`}>{visibleResultOptions.map((option) => <button type="button" key={option.id} className={selectedResult === option.id ? "selected" : ""} aria-pressed={selectedResult === option.id} onClick={() => { if (automaticResult) return; setSelectedResult(option.id); if (!usesVehicle(option.id)) setVehicleInterest(""); if (!usesNotes(option.id)) setNotes(""); }}><span className="result-radio">{selectedResult === option.id ? "✓" : ""}</span><div><strong>{option.label}</strong><small>{option.detail}</small></div><kbd>{option.shortcut}</kbd></button>)}</div>
                 {selectedResult && <div className="conditional-form">
                   {selectedResult === "CALLBACK" && <div className="form-grid callback-form"><label className="form-field"><span>Data e horário do retorno <b>*</b></span><input type="datetime-local" value={callbackAt} min={localDateTimeInput(new Date())} onChange={(event) => setCallbackAt(event.target.value)} /></label></div>}
+                  {selectedResult === "SCHEDULED" && <div className="form-grid appointment-form">
+                    <label className="form-field"><span>Data do agendamento <b>*</b></span><input type="date" value={appointmentDate} min={localDateInput()} onChange={(event) => setAppointmentDate(event.target.value)} /></label>
+                    <label className="form-field"><span>Período <b>*</b></span><select value={appointmentPeriod} onChange={(event) => setAppointmentPeriod(event.target.value)}><option value="">Selecione</option><option value="Manhã">Manhã</option><option value="Tarde">Tarde</option><option value="Noite">Noite</option></select></label>
+                    <label className="form-field full"><span>Vendedor responsável</span><input type="text" value={appointmentSeller} maxLength={120} onChange={(event) => setAppointmentSeller(event.target.value)} placeholder="Informe o vendedor, se já estiver definido" /></label>
+                  </div>}
                   {selectedResult === "VOICEMAIL" && <div className="no-answer-note"><div><span>TENTATIVA ATUAL</span><strong>{attemptNumber} de 3</strong></div><div><strong>{attemptNumber === 3 ? "Última tentativa" : "Lead permanece com você"}</strong><p>{attemptNumber === 3 ? "Ao salvar, o limite será atingido e o lead será enviado para o Limbo." : "Ao salvar, você poderá iniciar a próxima tentativa sem recarregar a tela."}</p></div></div>}
                   {selectedResult === "INVALID_NUMBER" && <div className="invalid-note"><span>!</span><div><strong>O número será marcado como inexistente.</strong><p>O lead será encerrado e não retornará à fila operacional.</p></div></div>}
                   {usesVehicle(selectedResult) && <div className="form-grid"><label className="form-field full"><span>Veículo de interesse</span><input type="text" value={vehicleInterest} maxLength={120} onChange={(event) => setVehicleInterest(event.target.value)} placeholder="Informe o veículo mencionado pelo cliente" /></label></div>}
                   {usesNotes(selectedResult) && <div className="form-grid"><label className="form-field full"><span>Observações</span><textarea value={notes} maxLength={2000} onChange={(event) => setNotes(event.target.value)} placeholder="Registre apenas informações úteis para o histórico do lead." /></label></div>}
-                  <div className="form-footer"><span>Registre o desfecho do contato</span><button className="primary-button save-button" type="button" disabled={saving || (selectedResult === "CALLBACK" && !callbackAt)} onClick={() => void saveOutcome()}>{saving ? "Salvando…" : selectedResult === "VOICEMAIL" && attemptNumber < 3 ? "Salvar tentativa" : "Salvar e próximo lead →"}</button></div>
+                  <div className="form-footer"><span>Registre o desfecho do contato</span><button className="primary-button save-button" type="button" disabled={saving || (selectedResult === "CALLBACK" && !callbackAt) || (selectedResult === "SCHEDULED" && (!appointmentDate || !appointmentPeriod))} onClick={() => void saveOutcome()}>{saving ? "Salvando…" : selectedResult === "VOICEMAIL" && attemptNumber < 3 ? "Salvar tentativa" : "Salvar e próximo lead →"}</button></div>
                 </div>}
               </article>}
             </>
