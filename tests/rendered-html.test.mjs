@@ -103,8 +103,9 @@ test("mantém sessão, credenciais e CSRF centralizados no cliente da API", asyn
   assert.match(sdr, /AsteriskSipClient/);
   assert.match(sdr, /RingbackTone/);
   assert.match(dialer, /createAsteriskDialerCall/);
+  assert.match(dialer, /saveAsteriskDialerOutcome/);
   assert.match(dialer, /Outros - Discador/);
-  assert.doesNotMatch(dialer, /saveOutcome|claimNextLead|campaignId|attemptNumber/);
+  assert.doesNotMatch(dialer, /onTargetApi\.saveOutcome|claimNextLead|campaignId|attemptNumber/);
   assert.match(api, /\/api\/telephony\/asterisk\/dialer\/calls/);
   assert.match(sdr, /ringbackToneRef\.current\?\.start\(\)/);
   assert.match(sdr, /ringbackToneRef\.current\?\.stop\(\)/);

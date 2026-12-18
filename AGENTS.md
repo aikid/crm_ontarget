@@ -56,6 +56,7 @@ O backend ainda pode devolver registros legados com `source = STORE`; isso é um
 - Preserve a trava síncrona contra clique duplo ao salvar o desfecho e a repetição única em falha de rede/HTTP 5xx quando houver `callId`; o backend garante idempotência por chamada.
 - Na primeira e segunda `VOICEMAIL`, mantenha o mesmo lead em memória sem novo loading da fila. Somente a terceira tentativa carrega o próximo lead.
 - O Discador é exclusivo de `SDR` e deve permanecer em `DialerScreen.tsx`, separado da operação de leads. Ele não escolhe campanha, não cria tentativa e deve exibir o contexto `Outros - Discador`.
+- Os cartões de desfecho do Discador podem repetir as opções visuais da operação, mas devem usar `saveAsteriskDialerOutcome`; nunca chame o endpoint de resultado de lead nem altere a regra das três tentativas.
 - Mantenha acessibilidade básica: rótulos, foco, estados `disabled`, `aria-*` e mensagens de erro perceptíveis.
 
 ## Critérios mínimos de entrega

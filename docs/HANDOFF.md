@@ -108,7 +108,8 @@ Regras acordadas:
 - Na primeira e segunda `VOICEMAIL`, atualizar o mesmo lead em memória e permitir nova ligação sem loading nem nova consulta à fila. Somente a terceira tentativa envia o lead ao Limbo e carrega o próximo item.
 - O salvamento com `callId` pode repetir uma vez em falha de rede ou HTTP 5xx, pois o backend trata o desfecho da mesma chamada de forma idempotente. O botão também possui trava síncrona contra clique duplo.
 - O menu `Discador` é exclusivo de `SDR` e está implementado em `DialerScreen.tsx`, separado de `SdrScreen.tsx`. Recebe um número com DDD, usa a mesma telefonia SIP/Asterisk e não depende de campanha, lead ou tentativas.
-- O discador não deve reaproveitar o formulário de desfecho da operação. Seus eventos são persistidos automaticamente e identificados como `Outros - Discador`.
+- O discador apresenta os mesmos nove desfechos visuais depois que a chamada termina, mas o formulário e a persistência permanecem dentro de `DialerScreen.tsx`. O salvamento usa `saveAsteriskDialerOutcome`, nunca `saveOutcome`, e não cria tentativa, retorno de fila ou alteração em lead.
+- Em chamada `NO_ANSWER`, mostrar somente Caixa Postal. Nos demais encerramentos, mostrar todas as opções. O SDR precisa salvar o resultado antes de iniciar uma nova ligação avulsa.
 
 ## 9. Gestão, navegação e layout
 
@@ -153,6 +154,7 @@ Prioridade recomendada:
 - `npm run lint` e `npm test` passaram após a última alteração do fluxo de caixa postal.
 - A compatibilidade visual com vendedores legados deve permanecer temporária enquanto o backend ainda devolver `source = STORE`; não trate isso como modelo definitivo.
 - O menu e a tela isolada do Discador foram adicionados apenas ao SDR; lint e build passaram após a integração.
+- Os desfechos do Discador são registrados separadamente das tentativas, com um resultado por chamada.
 
 ## 14. Checklist de entrega
 

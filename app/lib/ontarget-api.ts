@@ -274,6 +274,17 @@ export type AsteriskCall = {
   nextStep?: string;
 };
 
+export type DialerCallOutcome = {
+  id: string;
+  callId: string;
+  sdrId: string;
+  outcome: "VOICEMAIL" | "CALLBACK" | "ALREADY_BOUGHT" | "NOT_QUALIFIED" | "LIMBO" | "FUTURE_INTEREST" | "INVALID_NUMBER" | "DIRECTED" | "SCHEDULED";
+  vehicle: string | null;
+  notes: string | null;
+  callbackAt: string | null;
+  createdAt: string;
+};
+
 export type OperationDashboard = {
   period: { from: string; to: string };
   kpis: {
@@ -459,6 +470,10 @@ export const onTargetApi = {
   createAsteriskDialerCall: (payload: { phone: string }, idempotencyKey: string) => request<AsteriskCall>("/api/telephony/asterisk/dialer/calls", {
     method: "POST",
     headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify(payload),
+  }),
+  saveAsteriskDialerOutcome: (callId: string, payload: { outcome: DialerCallOutcome["outcome"]; vehicle?: string; notes?: string; callbackAt?: string }) => request<DialerCallOutcome>(`/api/telephony/asterisk/dialer/calls/${callId}/outcome`, {
+    method: "POST",
     body: JSON.stringify(payload),
   }),
   asteriskCall: (callId: string) => request<AsteriskCall>(`/api/telephony/asterisk/calls/${callId}`),
