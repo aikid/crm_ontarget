@@ -313,7 +313,7 @@ td:first-child strong { color: #333c4e; font-size: 10px; }
 .dialer-call:disabled { box-shadow: none; cursor: not-allowed; opacity: .45; }
 .dialer-call.waiting { opacity: .75; }
 .dialer-hangup { background: #273247; }
-.dialer-new-call { background: #4059d4; }
+.dialer-new-call { margin-top: 10px; background: #4059d4; }
 .dialer-message { margin: 14px 0 0; color: #596174; font-size: 12px; line-height: 1.5; text-align: center; }
 .dialer-info { padding: 28px; }
 .dialer-info h2 { margin: 9px 0 10px; color: #1d2638; font-size: 22px; }

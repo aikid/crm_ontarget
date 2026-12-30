@@ -1,5 +1,7 @@
 "use client";
 
+import { callEndMessage, publicCallError } from "../lib/call-messages";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./auth/AuthProvider";
 import { AsteriskSipClient, type AsteriskSipSession } from "../lib/asterisk-sip";
@@ -31,8 +33,25 @@ function formatTimer(total: number) {
   return `${Math.floor(total / 60).toString().padStart(2, "0")}:${(total % 60).toString().padStart(2, "0")}`;
 }
 
+// Mesma lista da Anatel usada em back/src/lib/brazilian-phone.js.
+const ddds = new Set([
+  11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 24, 27, 28,
+  31, 32, 33, 34, 35, 37, 38, 41, 42, 43, 44, 45, 46, 47, 48, 49,
+  51, 53, 54, 55, 61, 62, 63, 64, 65, 66, 67, 68, 69,
+  71, 73, 74, 75, 77, 79, 81, 82, 83, 84, 85, 86, 87, 88, 89,
+  91, 92, 93, 94, 95, 96, 97, 98, 99,
+]);
+
+function phoneError(value: string) {
+  const national = value.replace(/^\+?55(?=\d{10,11}$)/, "");
+  if (/\D/.test(national) || national.length > 11) return "Informe DDD e número, com ou sem o código +55.";
+  if (national.length >= 2 && !ddds.has(Number(national.slice(0, 2)))) return "DDD inválido. Confira o número antes de ligar.";
+  return "";
+}
+
 function displayPhone(value: string) {
-  const digits = value.slice(0, 11);
+  if (/\D/.test(value) || value.length > 11) return value;
+  const digits = value;
   if (digits.length <= 2) return digits;
   if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
   const prefix = digits.length === 11 ? 7 : 6;
@@ -47,6 +66,7 @@ function localDateInput(date = new Date()) {
 export default function DialerScreen() {
   const { user } = useAuth();
   const [phone, setPhone] = useState("");
+  const validationError = phoneError(phone);
   const [phase, setPhase] = useState<CallPhase>("idle");
   const [registration, setRegistration] = useState<Registration>("connecting");
   const [seconds, setSeconds] = useState(0);
@@ -81,7 +101,11 @@ export default function DialerScreen() {
       if (!active) return;
       sessionRef.current = session;
       setRegistration("ready");
-    }).catch(() => active && setRegistration("error"));
+    }).catch((cause) => {
+      if (!active) return;
+      setRegistration("error");
+      setMessage(publicCallError(cause, "Não foi possível conectar o ramal. Avise o administrador."));
+    });
     return () => {
       active = false;
       if (monitorRef.current) window.clearTimeout(monitorRef.current);
@@ -112,19 +136,14 @@ export default function DialerScreen() {
 
   async function monitor(callId: string): Promise<void> {
     const call = await onTargetApi.asteriskCall(callId);
+    if (callIdRef.current !== callId) return;
     if (terminalStatuses.has(call.status)) {
-      const labels: Record<string, string> = {
-        busy: "O número está ocupado.",
-        no_answer: "A ligação não foi atendida.",
-        rejected: "A ligação foi recusada.",
-        failed: call.disconnectReason || "A ligação não pôde ser completada.",
-      };
       if (call.status === "no_answer") {
         setAutomaticOutcome("VOICEMAIL");
         setSelectedOutcome("VOICEMAIL");
       }
       setSeconds(call.durationSec ?? 0);
-      return finish(labels[call.status] || "Ligação finalizada.");
+      return finish(callEndMessage(call));
     }
     if (call.status === "connected") {
       ringbackRef.current?.stop();
@@ -133,17 +152,14 @@ export default function DialerScreen() {
       if (["dialing", "ringing"].includes(call.status)) ringbackRef.current?.start();
       setPhase("calling");
     }
-    monitorRef.current = window.setTimeout(() => void monitor(callId).catch(() => finish("Falha ao acompanhar a ligação.")), 750);
+    monitorRef.current = window.setTimeout(() => void monitor(callId).catch((cause) => {
+      if (callIdRef.current === callId) finish(publicCallError(cause, "Não foi possível acompanhar a ligação. Confira a conexão."));
+    }), 750);
   }
 
   async function startCall() {
-    if (phone.length < 10 || phase === "calling" || phase === "active") return;
-    setMessage("");
-    setSeconds(0);
-    setCompletedCallId(null);
-    setSelectedOutcome(null);
-    setAutomaticOutcome(null);
-    setOutcomeSaved(false);
+    if (!canCall) return;
+    clearAttempt();
     setPhase("calling");
     const client = clientRef.current || new AsteriskSipClient();
     clientRef.current = client;
@@ -164,7 +180,7 @@ export default function DialerScreen() {
         // O estado final confiável vem do backend. Manter o monitor ativo aqui
         // permite distinguir NO_ANSWER e reduzir o formulário para Caixa Postal.
         onTerminated: () => undefined,
-        onError: setMessage,
+        onError: (cause) => setMessage(publicCallError(cause, "Verifique a saída de áudio do dispositivo.")),
       });
       await monitor(call.id);
     } catch (cause) {
@@ -173,7 +189,7 @@ export default function DialerScreen() {
       if (createdCallId) await onTargetApi.endAsteriskCall(createdCallId).catch(() => undefined);
       callIdRef.current = null;
       setPhase("idle");
-      setMessage(cause instanceof Error ? cause.message : "Não foi possível iniciar a ligação.");
+      setMessage(publicCallError(cause, "Não foi possível iniciar a ligação. Tente novamente."));
     }
   }
 
@@ -186,9 +202,13 @@ export default function DialerScreen() {
 
   function reset() {
     setPhone("");
+    setPhase("idle");
+    clearAttempt();
+  }
+
+  function clearAttempt() {
     setSeconds(0);
     setMessage("");
-    setPhase("idle");
     setCompletedCallId(null);
     setSelectedOutcome(null);
     setAutomaticOutcome(null);
@@ -221,7 +241,7 @@ export default function DialerScreen() {
       setOutcomeSaved(true);
       setMessage("Resultado registrado em Outros - Discador.");
     } catch (cause) {
-      setMessage(cause instanceof Error ? cause.message : "Não foi possível registrar o resultado.");
+      setMessage(publicCallError(cause, "Não foi possível registrar o resultado. Tente novamente."));
     } finally {
       savingOutcomeRef.current = false;
       setSavingOutcome(false);
@@ -229,7 +249,8 @@ export default function DialerScreen() {
   }
 
   if (user?.role !== "SDR") return null;
-  const canCall = registration === "ready" && phone.length >= 10 && phase === "idle";
+  const canRedial = phase === "ended" && outcomeSaved;
+  const canCall = registration === "ready" && !validationError && phone.length >= 10 && (phase === "idle" || canRedial);
 
   return (
     <section className="dialer-screen">
@@ -239,17 +260,22 @@ export default function DialerScreen() {
           <div className={`dialer-registration ${registration}`}><i />{registration === "ready" ? "Ramal pronto" : registration === "connecting" ? "Conectando ao ramal…" : "Ramal indisponível"}</div>
           <label className="dialer-display">
             <span>NÚMERO DE DESTINO</span>
-            <input aria-label="Número com DDD" inputMode="numeric" autoComplete="off" placeholder="(00) 00000-0000" value={displayPhone(phone)} disabled={phase === "calling" || phase === "active"} onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 11))} />
+            <input aria-label="Número com DDD" aria-invalid={Boolean(validationError)} inputMode="numeric" autoComplete="off" placeholder="(00) 00000-0000" value={displayPhone(phone)} disabled={phase !== "idle"} onChange={(event) => setPhone(event.target.value.replace(/[\s().-]/g, ""))} />
           </label>
           <div className="dialer-keypad" aria-label="Teclado numérico">
-            {keys.map((key) => <button key={key} type="button" disabled={key === "*" || key === "#" || phase === "calling" || phase === "active"} onClick={() => setPhone((value) => `${value}${key}`.slice(0, 11))}><strong>{key}</strong>{key === "0" && <small>+</small>}</button>)}
+            {keys.map((key) => <button key={key} type="button" disabled={key === "*" || key === "#" || phase !== "idle"} onClick={() => setPhone((value) => `${value}${key}`)}><strong>{key}</strong>{key === "0" && <small>+</small>}</button>)}
           </div>
-          <div className="dialer-edit-actions"><button type="button" disabled={!phone || phase === "calling" || phase === "active"} onClick={() => setPhone((value) => value.slice(0, -1))}>⌫ Apagar</button><button type="button" disabled={!phone || phase === "calling" || phase === "active"} onClick={() => setPhone("")}>Limpar</button></div>
+          <div className="dialer-edit-actions"><button type="button" disabled={!phone || phase !== "idle"} onClick={() => setPhone((value) => value.slice(0, -1))}>⌫ Apagar</button><button type="button" disabled={!phone || phase !== "idle"} onClick={() => setPhone("")}>Limpar</button></div>
           {phase === "idle" && <button className="dialer-call" type="button" disabled={!canCall} onClick={() => void startCall()}><span>☎</span> Ligar</button>}
           {phase === "calling" && <button className="dialer-call waiting" type="button" disabled>Chamando…</button>}
           {phase === "active" && <button className="dialer-hangup" type="button" onClick={() => void endCall()}>Encerrar • {formatTimer(seconds)}</button>}
-          {phase === "ended" && outcomeSaved && <button className="dialer-new-call" type="button" onClick={reset}>Nova ligação</button>}
-          {message && <p className="dialer-message" role="status">{message}</p>}
+          {phase === "ended" && <>
+            <button className="dialer-call" type="button" disabled={!canCall} onClick={() => void startCall()}>Ligar novamente</button>
+            {outcomeSaved
+              ? <button className="dialer-new-call" type="button" onClick={reset}>Ligar para outro número</button>
+              : <p className="dialer-message">Salve o resultado abaixo para ligar novamente.</p>}
+          </>}
+          {(validationError || message) && <p className="dialer-message" role="status">{validationError || message}</p>}
         </article>
         <aside className="dialer-info"><span>REGISTRO DA CHAMADA</span><h2>Outros - Discador</h2><p>Esta ligação não pertence a uma ação ou campanha. Os eventos técnicos ficam registrados automaticamente, sem gerar tentativa para leads.</p><div><strong>Sem tentativas</strong><small>O uso deste discador não altera filas nem reservas da operação SDR.</small></div></aside>
       </div>

@@ -121,3 +121,9 @@ O componente `app/components/DialerScreen.tsx` implementa a ligação avulsa por
 Após o encerramento, a tela apresenta os mesmos desfechos da operação. O resultado é salvo pelo contrato específico `saveAsteriskDialerOutcome` e não usa o endpoint de tentativas de leads. `NO_ANSWER` reduz automaticamente a escolha para Caixa Postal.
 
 O desfecho `SCHEDULED` solicita data, período e, opcionalmente, o vendedor responsável. Como o Discador não possui lead, esses campos são apenas informativos e ficam armazenados em `DialerCallOutcome`.
+
+### Validação de DDD
+
+O Discador aceita DDD e número com ou sem o DDI +55 e bloqueia DDDs inexistentes. A API verifica os códigos da Anatel na importação e antes das chamadas de leads e avulsas. Um número nacional de 10 ou 11 dígitos iniciado por 55 mantém o DDD 55. A validação não compara a região com a campanha nem verifica se a linha está ativa.
+
+No Discador, ao encerrar uma chamada, salve o desfecho para liberar “Ligar novamente” com o mesmo número ou “Ligar para outro número” com o campo vazio. Cada nova chamada tem seu próprio registro.

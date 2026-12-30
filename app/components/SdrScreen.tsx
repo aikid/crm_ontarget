@@ -1,5 +1,7 @@
 "use client";
 
+import { callEndMessage, publicCallError } from "../lib/call-messages";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./auth/AuthProvider";
 import LoadingOverlay from "./ui/LoadingOverlay";
@@ -62,11 +64,6 @@ function callbackTime(value: string) {
 
 function plural(value: number, singular: string, pluralForm: string) {
   return value === 1 ? singular : pluralForm;
-}
-
-function publicCallError(cause: unknown, fallback: string) {
-  if (!(cause instanceof Error)) return fallback;
-  return /Asterisk|OverTele|Onvox|3CX|SIP|WebSocket|ARI/i.test(cause.message) ? fallback : cause.message;
 }
 
 const resultsWithVehicle = new Set<ResultType>(["FUTURE_INTEREST", "DIRECTED", "SCHEDULED"]);
@@ -169,7 +166,7 @@ export default function SdrScreen() {
         setLead(null);
         setQueueEmpty(true);
       } else {
-        setError(message);
+        setError(publicCallError(cause, "Não foi possível consultar a fila. Tente novamente."));
       }
     } finally {
       await refreshQueueSummary(selectedCampaignId).catch(() => setQueueSummary(null));
@@ -192,7 +189,7 @@ export default function SdrScreen() {
       })
       .catch((cause) => {
         if (active) {
-          setError(cause instanceof Error ? cause.message : "Não foi possível carregar as ações.");
+          setError(publicCallError(cause, "Não foi possível carregar as ações."));
           setLoading(false);
         }
       });
@@ -237,7 +234,7 @@ export default function SdrScreen() {
     const timer = window.setTimeout(() => {
       const queueTask = skipClaim ? refreshQueueSummary(campaignId) : claimNext(campaignId);
       void Promise.all([refreshSideData(campaignId), queueTask]).catch((cause) => {
-        setError(cause instanceof Error ? cause.message : "Não foi possível iniciar a operação.");
+        setError(publicCallError(cause, "Não foi possível iniciar a operação."));
         setLoading(false);
       });
     }, 0);
@@ -257,7 +254,7 @@ export default function SdrScreen() {
         .then(setLead)
         .catch((cause) => {
           setLead(null);
-          setError(cause instanceof Error ? cause.message : "A reserva do lead expirou.");
+          setError(publicCallError(cause, "A reserva do lead expirou."));
         });
     }, 5 * 60_000);
     return () => {
@@ -319,7 +316,7 @@ export default function SdrScreen() {
       setAppointmentPeriod("");
       setAppointmentSeller("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível trocar de ação.");
+      setError(publicCallError(cause, "Não foi possível trocar de ação."));
     } finally {
       setLoading(false);
     }
@@ -358,9 +355,9 @@ export default function SdrScreen() {
         onTerminated: () => {
           if (callIdRef.current) finishCall();
         },
-        onError: (message) => setToast(message),
+        onError: (cause) => setToast(publicCallError(cause, "Verifique a saída de áudio do dispositivo.")),
       });
-      if (sipSession.shared) setToast("Ramal compartilhado de POC ativo; use apenas um SDR por vez.");
+      if (sipSession.shared) setToast("Ramal compartilhado. Apenas uma pessoa pode usá-lo por vez.");
       await monitorCall(record.id);
     } catch (cause) {
       ringbackTone.stop();
@@ -393,13 +390,7 @@ export default function SdrScreen() {
         setSelectedResult("VOICEMAIL");
       }
       if (!["ended", "canceled"].includes(status.status)) {
-        const labels: Record<string, string> = {
-          busy: "O número está ocupado.",
-          no_answer: "A ligação não foi atendida.",
-          rejected: "A ligação foi recusada.",
-          failed: status.disconnectReason || "A ligação não pôde ser completada.",
-        };
-        setToast(labels[status.status] || "Ligação encerrada.");
+        setToast(callEndMessage(status));
       }
       return finishCall();
     }
@@ -488,7 +479,7 @@ export default function SdrScreen() {
         await claimNext(campaignId);
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível salvar o resultado.");
+      setError(publicCallError(cause, "Não foi possível salvar o resultado."));
     } finally {
       savingOutcomeRef.current = false;
       setSaving(false);
@@ -514,7 +505,7 @@ export default function SdrScreen() {
       setAppointmentSeller("");
       await refreshQueueSummary(campaignId);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível iniciar o retorno.");
+      setError(publicCallError(cause, "Não foi possível iniciar o retorno."));
     }
   }
 
@@ -633,7 +624,7 @@ export default function SdrScreen() {
         </aside>
       </div>
 
-      {toast && <div className="toast-message"><span>✓</span>{toast}<button type="button" onClick={() => setToast("")}>×</button></div>}
+      {toast && <div className="toast-message" role="status"><span aria-hidden="true">i</span>{toast}<button type="button" onClick={() => setToast("")}>×</button></div>}
     </div>
   );
 }
